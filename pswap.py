@@ -1,14 +1,21 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-U = np.array([[1, 0, 0, 0], [0, 0, 1j, 0], [0, 1j, 0, 0], [0, 0, 0, 1]], dtype=complex)
+theta = np.pi / 8.0
+U = np.array(
+    [
+        [1, 0, 0, 0],
+        [0, np.cos(theta), 1j * np.sin(theta), 0],
+        [0, 1j * np.sin(theta), np.cos(theta), 0],
+        [0, 0, 0, 1],
+    ],
+    dtype=complex,
+)
 
 
 def initial_state(N):
     psi = np.zeros(2**N, dtype=complex)
-    mid = N // 2
-    psi[1 << mid] = 1 / np.sqrt(2)
-    psi[1 << (mid + 1)] = 1 / np.sqrt(2)
+    psi[1 << 0] = 1
     return psi
 
 
@@ -48,12 +55,13 @@ def run_qca(N, T):
     return densities
 
 
-dens = run_qca(N=12, T=80)
+dens = run_qca(N=12, T=300)
 
 plt.figure(figsize=(8, 4))
-plt.imshow(dens, aspect="auto", origin="lower", interpolation="nearest")
+plt.imshow(dens, aspect="auto", origin="lower", interpolation="nearest", cmap="inferno")
 plt.xlabel("Cell Index")
 plt.ylabel("Time step")
+plt.clim(0, 1.0)
 plt.colorbar(label="Probability")
-plt.title("1D Quantum Cellular Automaton (iSWAP)")
+plt.title("1D Quantum Cellular Automaton (pSWAP(pi/8))")
 plt.show()
